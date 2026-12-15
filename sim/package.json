@@ -13,7 +13,8 @@
     "case-study": "tsx src/caseStudy.ts",
     "tables": "tsx scripts/tables.ts",
     "test": "node --import tsx --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "compare": "tsx src/compare.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
