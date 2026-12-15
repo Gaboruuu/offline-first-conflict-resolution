@@ -15,11 +15,15 @@
     "test": "node --import tsx --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "compare": "tsx src/compare.ts",
-    "experiments": "tsx src/parallel.ts"
+    "experiments": "tsx src/parallel.ts",
+    "benchmarks": "tsx src/benchmarks.ts"
   },
   "devDependencies": {
+    "@automerge/automerge": "^3.5.0",
     "@types/node": "^22.20.5",
+    "lib0": "^0.2.121",
     "tsx": "^4.23.15",
-    "typescript": "~5.9"
+    "typescript": "~5.9",
+    "yjs": "^13.6.33"
   }
 }
