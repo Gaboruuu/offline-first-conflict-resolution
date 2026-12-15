@@ -41,3 +41,9 @@ test('compareRuns tests the base strategy against every other one and adjusts th
   close(rows[1]!.p, 1);
   assert.ok(rows[0]!.pHolm >= rows[0]!.p);
 });
+
+test('countLoc skips blank lines and comments', async () => {
+  const { countLoc } = await import('../src/loc');
+  const src = ['/**', ' * doc', ' */', 'const a = 1; // tail', '', '// only', '/* x */ const b = 2;', 'const c = /* y */ 3;'].join('\n');
+  assert.equal(countLoc(src), 3);
+});
