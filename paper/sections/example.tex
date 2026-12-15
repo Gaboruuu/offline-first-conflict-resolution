@@ -1,0 +1,37 @@
+\section{A Worked Example}\label{sec:example}
+
+A small example shows the approach step by step. One record \emph{Netflix} (price 49.99, tag \emph{family}, shared
+with one person) is created on the server and downloaded by two clients $c_1$ and $c_2$. Both go offline. $c_1$ sets
+the price to 54.99 and adds the tag \emph{4k}; then $c_2$ sets the notes to \emph{annual plan}, the price to 59.99 and
+increments the shared-with counter. $c_1$ reconnects and synchronises, then $c_2$. All five operations are concurrent
+with those of the other client; the ideal result keeps the notes, both tags and the counter value 2, and shows both
+prices to the user, since a price is a CRITICAL field.
+
+\emph{Trace of S4.} The server's three initial operations have the dots $(s,1)$--$(s,3)$, so after the download every
+replica has $C = \{s{:}3\}$ (vector notation). Offline, $c_1$'s price write gets the dot $(c_1,1)$ and the stamp
+$(t_0{+}120\,\mathrm{s}, 0, c_1)$, and replaces the server's version $(49.99, (s,1))$ because $(s,1) \in C$; the tag
+\emph{4k} gets the dot set $\{(c_1,2)\}$, and $C_{c_1} = \{s{:}3, c_1{:}2\}$. On $c_2$ the notes register gets the
+stamp $(t_0{+}180\,\mathrm{s}, 0, c_2)$, the price the version $(59.99, (c_2,2))$, the counter $P[c_2] = 1$, and
+$C_{c_2} = \{s{:}3, c_2{:}3\}$. When $c_1$ synchronises it sends only its two changed entries and its context (no
+other field of the record); the server's join drops $(s,1)$, which $c_1$ has seen, and keeps 54.99. When $c_2$
+synchronises, the dot-set join of the price versions keeps $(c_1,1)$, because $(c_1,1) \notin C_{c_2}$, and
+$(c_2,2)$, because $(c_2,2) \notin C_s$: two siblings, hence a conflict whose provisional value is 59.99, the larger
+stamp. The notes register of $c_2$ wins by its stamp, the tag \emph{4k} survives because no remover had seen it, and
+the counter is $P[s] + P[c_2] = 2$. A last round sends $c_2$'s entries to $c_1$ and the merged price back to $c_2$;
+all three replicas then have the context $\{s{:}3, c_1{:}2, c_2{:}3\}$ and the same state.
+
+\begin{table}[ht]
+\caption{The worked example with every strategy: final state on the server, outcome of the five operations as judged
+by the oracle, and total payload. A set of prices is a surfaced conflict.}
+\label{tab:example}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{generated/example}
+\end{table}
+
+\emph{The other strategies} (Table~\ref{tab:example}). LWW compares the two whole records: $c_2$'s last write is
+later, so its record replaces $c_1$'s and both of $c_1$'s edits disappear, although only the price was in conflict.
+Version vectors find the two records concurrent, merge the fields that only one side changed and surface the price,
+which here gives the ideal result at almost four times the payload of S4. Automerge and Yjs merge everything except
+the price, where each library silently keeps a different value (59.99 and 54.99). The example is a scripted scenario
+of the simulator, so the table is produced by the same code as the experiments.
