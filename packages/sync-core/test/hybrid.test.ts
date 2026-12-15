@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import {
   createHybridStrategy,
   decodeJson,
+  encodeJson,
   hybridStrategy,
   syncSession,
   type Replica,
+  type Json,
   type SyncStrategy,
 } from '../src/index';
+import { decodeRecord, encodeRecord, type CompactRecord } from '../src/strategies/hybridCodec';
 import { ID_A, ID_B, NETFLIX, manualEnv, type ManualEnv } from './fixtures';
 
 function setup(strategy: SyncStrategy = hybridStrategy) {
@@ -160,11 +163,36 @@ test('a message carries only the changed entries of a record', () => {
   c1.apply({ kind: 'create', id: ID_B, fields: NETFLIX });
   syncSession(c1, server);
   c1.apply({ kind: 'setField', id: ID_A, field: 'notes', value: 'x' });
-  const message = decodeJson<{ r: { id: string; e: Record<string, unknown> }[] }>(c1.syncMessage('server')!);
+  const message = decodeJson<{ r: { id: string; f: Record<string, unknown> }[] }>(c1.syncMessage('server')!);
+  // 'o' is the compact code of notes (hybridCodec.ts).
   assert.deepEqual(
-    message.r.map((r) => [r.id, Object.keys(r.e)]),
-    [[ID_A, ['notes']]],
+    message.r.map((r) => [r.id, Object.keys(r.f)]),
+    [[ID_A, ['o']]],
   );
+});
+
+test('a state saved in the plain record form still loads', () => {
+  const { c1 } = setup();
+  const state = decodeJson<{ records: Record<string, unknown> }>(c1.save());
+  const plain = Object.fromEntries(
+    Object.entries(state.records).map(([id, r]) => [id, decodeRecord(r as CompactRecord)]),
+  );
+  const old = encodeJson({ ...state, records: plain } as unknown as Json);
+  const loaded = hybridStrategy.load(old, manualEnv().env);
+  assert.deepEqual(loaded.read(), c1.read());
+  assert.deepEqual(loaded.save(), c1.save());
+});
+
+test('the compact record encoding is a bijection on generated records', () => {
+  const { server, c1, c2 } = setup();
+  c1.apply({ kind: 'setField', id: ID_A, field: 'amountCents', value: 100 });
+  c2.apply({ kind: 'setField', id: ID_A, field: 'amountCents', value: 200 });
+  c1.apply({ kind: 'addTag', id: ID_A, tag: 'x' });
+  c2.apply({ kind: 'addPayment', id: ID_A, payment: { id: 'p1', date: '2026-11-01', amountCents: 5 } });
+  c2.apply({ kind: 'increment', id: ID_A, by: 1 });
+  settle(server, c1, c2);
+  const state = decodeJson<{ records: Record<string, CompactRecord> }>(server.save());
+  for (const r of Object.values(state.records)) assert.deepEqual(encodeRecord(decodeRecord(r)), r);
 });
 
 test('no-op ops write nothing', () => {
