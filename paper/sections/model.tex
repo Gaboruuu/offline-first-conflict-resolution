@@ -123,27 +123,70 @@ later record replaces the other one entirely, and a delete is a timestamped tomb
 vector per record and a dot per field; concurrent writes of the same field become a conflict with a provisional value,
 and a delete concurrent with an edit becomes a conflict on the record's existence. S3 delegates everything to a CRDT
 library: one Automerge document, with Yjs as a control implementation, holding a map from record id to record. S4,
-described next, is our proposal.
+defined next, is our proposal.
 
 \subsection{The type-aware hybrid strategy (S4)}
 The idea of S4 is that each field class gets the cheapest replicated type that keeps its intended semantics
-(Table~\ref{tab:classes}), instead of one mechanism for the whole record.
-SIMPLE fields are LWW registers stamped with a hybrid logical clock~\cite{kulkarni2014hlc}, a triple (wall time,
-counter, replica id) ordered lexicographically. A causally later write always has a larger stamp, even on a device
-whose clock runs late, so skew cannot make a stale value win; a concurrent write with the smaller stamp is still lost,
-by design, since these fields rarely justify interrupting the user. CRITICAL fields (price, next payment date) are
-multi-value registers: concurrent writes are kept as siblings, the one with the largest HLC is shown provisionally and
-the others are surfaced as a conflict, resolved by a new write that dominates all siblings. The tag set is an
-add-wins observed-remove set without tombstones for removed elements~\cite{bieniusa2012orset,almeida2018delta},
-payments form a grow-only set keyed by payment id, and the shared-with counter is a PN-counter with one positive and
-one negative entry per replica.
+(Table~\ref{tab:classes}), instead of one mechanism for the whole record. A \emph{dot} $(r, k)$ names the $k$-th
+update event of replica $r$; a \emph{causal context} is a set of dots, stored as a version vector plus the dots
+above it~\cite{almeida2018delta}. A \emph{stamp} is a hybrid logical clock value $(w, c, r)$ (wall time, counter,
+replica), ordered lexicographically~\cite{kulkarni2014hlc}.
 
-Each record has one causal context (a version vector plus a set of isolated dots) shared by its entries; every local
-operation adds one dot, and a delete stores the context it has seen. Under the default policy \emph{editWins} the
-record stays visible when its context contains a dot that no delete has seen, that is, a concurrent edit; the
-alternative \emph{deleteWins} hides it on any delete. Synchronisation is delta-based: for each peer the replica
-remembers which entries changed since the peer's last acknowledgement and sends only those, retransmitting until they
-are acknowledged.
+\begin{definition}[Record state of S4]\label{def:s4state}
+The state of a record is a pair $(C, E)$ of a causal context $C$ and a map $E$ from entry keys to entry states:
+a SIMPLE field holds an LWW register $(v, h)$ with a stamp $h$; a CRITICAL field holds a set of versions $(v, d, h)$
+with a dot $d$; a tag $t$ holds a set of dots $D_t$ (the tag is present iff $D_t \neq \emptyset$); a payment holds
+its date and amount; the counter holds two maps $P, N : R \to \mathbb{N}$; the tombstone holds a context $T$. The
+join of two record states is
+\[ (C, E) \sqcup (C', E') = (C \cup C',\ E \sqcup_{C,C'} E'), \]
+entry by entry: the register with the larger stamp; for versions and tag dots the dot-set join
+$(D \cap D') \cup (D \setminus C') \cup (D' \setminus C)$, which keeps the dots both sides hold and each side's dots
+the other has not seen; the union of payments; the pointwise maximum of $P$ and $N$; and $T \cup T'$. A replica's
+state maps record ids to record states and is joined pointwise.
+\end{definition}
+
+A local operation creates a fresh dot $d = (r, k)$ and a stamp $h$ from the replica's HLC, writes the entries it
+touches and adds $d$ to $C$ (Algorithm~\ref{alg:s4}). A write of a CRITICAL field replaces exactly the versions the
+writer has seen, so concurrent writes stay side by side as siblings; the visible value is the sibling with the largest
+stamp and the others form a conflict, resolved by an ordinary write. A removed tag loses the dots its remover had seen,
+so an add concurrent with the removal survives (add-wins). A delete stores the context it has seen as the tombstone.
+Under the default policy \emph{editWins} the record is visible iff $C \not\subseteq T$, that is, iff some update was
+not seen by any delete; the policy \emph{deleteWins} hides the record whenever $T \neq \emptyset$.
+
+\begin{figure}[ht]
+\footnotesize
+\begin{algorithmic}[1]
+\Procedure{Apply}{$o$ on record $x$}\Comment{local operation at replica $r$}
+  \State $\mathit{hlc} \gets \textsc{HlcSend}(\mathit{hlc}, \mathit{now}())$; $d \gets (r, 1 + \max\{k : (r,k) \in C_x\})$
+  \If{$o = \mathit{setField}(f, v)$ and $f$ SIMPLE} $E_x[f] \gets (v, \mathit{hlc})$
+  \ElsIf{$o = \mathit{setField}(f, v)$ and $f$ CRITICAL} $E_x[f] \gets \{(v, d, \mathit{hlc})\}$
+  \ElsIf{$o = \mathit{addTag}(t)$} $E_x[t] \gets \{d\}$ \Comment{replaces the dots seen}
+  \ElsIf{$o = \mathit{removeTag}(t)$} $E_x[t] \gets \emptyset$
+  \ElsIf{$o = \mathit{increment}(\pm 1)$} increase $P_x[r]$ or $N_x[r]$ by one
+  \ElsIf{$o = \mathit{delete}$} $T_x \gets T_x \cup C_x$
+  \EndIf
+  \State \textbf{if} $o \neq \mathit{delete}$ \textbf{then} $C_x \gets C_x \cup \{d\}$
+  \State mark the changed entries of $x$ (and $C_x$) dirty for every peer
+\EndProcedure
+\Procedure{Message}{$p$}\Comment{delta for peer $p$}
+  \State \Return $(\mathit{hlc}, \{(x, C_x, E_x|_K) : K = \text{entries of } x \text{ dirty for } p\})$, or $\bot$ if none
+\EndProcedure
+\Procedure{Receive}{$p$, $(h, \Delta)$}
+  \State $\mathit{hlc} \gets \textsc{HlcReceive}(\mathit{hlc}, h, \mathit{now}())$
+  \For{$(x, C', E') \in \Delta$}
+    \State $(C_x, E_x) \gets (C_x, E_x) \sqcup (C', E')$ \Comment{Definition~\ref{def:s4state}}
+    \State mark entries that changed dirty for all peers but $p$; those $p$ lacks dirty for $p$
+  \EndFor
+\EndProcedure
+\end{algorithmic}
+\caption{The hybrid strategy S4 (one replica). Dirty marks are cleared when the peer acknowledges the message that
+carried them; unacknowledged entries are sent again.}
+\label{alg:s4}
+\end{figure}
+
+Synchronisation is delta-based: for each peer the replica keeps which entries changed since the peer's last
+acknowledgement and sends only those, with the record's context. Persisted states and messages use a compact
+encoding: the distinct stamps of a record are stored once and referenced by index, and entry keys are one letter.
 
 \begin{proposition}\label{prop:sec}
 S4 is strongly eventually consistent: in every execution in which each delta is eventually delivered, any two
@@ -151,16 +194,31 @@ replicas that have received the same set of deltas have equal $\mathit{read}$ an
 \end{proposition}
 
 \begin{proof}
-Each building block (HLC-ordered LWW register, multi-value register, add-wins set, grow-only set, PN-counter, causal
-context) is a state-based CRDT: its states form a join-semilattice and its merge is the join, hence commutative,
-associative and idempotent~\cite{shapiro2011comprehensive,almeida2018delta}. The state of a record is the product of
-the states of its entries, and the state of a replica is a map from record ids to record states merged pointwise;
-products and pointwise maps of join-semilattices are join-semilattices with the component-wise
-join~\cite{shapiro2011crdt}. Every delta $d$ produced by an update satisfies $\sigma \sqcup d = \sigma'$, where
-$\sigma'$ is the state after the update~\cite{almeida2018delta}, so a replica's state is the join of its initial
-state and the deltas it has received. Since the join is associative, commutative and idempotent, this value does not
-depend on the order or multiplicity of delivery, and two replicas with the same set of deltas have the same state.
-Finally, $\mathit{read}$ and $\mathit{conflicts}$ are functions of the state alone. The server forwards every delta
-it integrates to the other clients and retransmits until acknowledged, which gives eventual delivery in the star
-topology whenever every client reconnects. The laws used here are also checked by property-based tests.
+Each building block of Definition~\ref{def:s4state} (stamp-ordered register, dot sets under a context, grow-only set,
+PN-counter, contexts) is a state-based CRDT: its states form a join-semilattice and its merge is the join, hence
+commutative, associative and idempotent~\cite{shapiro2011comprehensive,almeida2018delta}. A record state is a product
+of these lattices and a replica state a pointwise map of record states, and products and pointwise maps of
+join-semilattices are join-semilattices with the component-wise join~\cite{shapiro2011crdt}. Every delta $\delta$
+produced by an operation satisfies $\sigma \sqcup \delta = \sigma'$, where $\sigma'$ is the state after the
+operation~\cite{almeida2018delta}, so a replica's state is the join of its initial state and the deltas it has
+received, which does not depend on the order or multiplicity of delivery. Finally, $\mathit{read}$ and
+$\mathit{conflicts}$ are functions of the state alone. The server forwards every delta it integrates and retransmits
+until acknowledged, which gives eventual delivery in the star topology whenever every client reconnects.
 \end{proof}
+
+\begin{proposition}\label{prop:skew}
+In S4 no SIMPLE field ends with a stale value: if writes $a \to b$ of the same SIMPLE field are both integrated, the
+visible value is not that of $a$. Hence $\mathit{causalViolations} = 0$ for SIMPLE fields under any clock skew.
+\end{proposition}
+
+\begin{proof}
+When $b$'s replica integrated $a$ (directly or through the server), \textsc{HlcReceive} set its clock to at least
+$h(a)$, and \textsc{HlcSend} returns a stamp strictly larger than the current clock~\cite{kulkarni2014hlc}, so
+$h(a) < h(b)$ whatever the wall clocks are. The join of registers keeps the larger stamp, so $a$'s value is replaced
+on every replica that holds $b$'s entry, which by Proposition~\ref{prop:sec} is every replica eventually. CRITICAL
+fields and tags are protected in the same way by dots: $b$'s writer has $a$'s dot in its context.
+\end{proof}
+
+Concurrent writes of a SIMPLE field are still resolved by the stamp, so one of them is lost by design: these fields
+(name, notes, category) rarely justify interrupting the user. The laws used in both proofs are also checked by
+property-based tests on random histories.
