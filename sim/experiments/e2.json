@@ -1,0 +1,104 @@
+{
+  "experiment": "e2",
+  "description": "RQ1: loss against clock skew; each client's skew is uniform in [-s, s].",
+  "strategies": [
+    "lww",
+    "vv",
+    "automerge",
+    "yjs",
+    "hybrid"
+  ],
+  "runs": 30,
+  "configs": [
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": {
+        "distribution": "uniform",
+        "scale": 0
+      },
+      "syncIntervalMs": 60000,
+      "name": "skew0"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": {
+        "distribution": "uniform",
+        "scale": 1000
+      },
+      "syncIntervalMs": 60000,
+      "name": "skew1s"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": {
+        "distribution": "uniform",
+        "scale": 60000
+      },
+      "syncIntervalMs": 60000,
+      "name": "skew1m"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": {
+        "distribution": "uniform",
+        "scale": 3600000
+      },
+      "syncIntervalMs": 60000,
+      "name": "skew1h"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": {
+        "distribution": "uniform",
+        "scale": 86400000
+      },
+      "syncIntervalMs": 60000,
+      "name": "skew1d"
+    }
+  ]
+}

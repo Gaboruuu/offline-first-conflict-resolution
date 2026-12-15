@@ -1,0 +1,164 @@
+{
+  "experiment": "e1",
+  "description": "RQ1: loss against the number of clients, the offline duration and the edit rate.",
+  "strategies": [
+    "lww",
+    "vv",
+    "automerge",
+    "yjs",
+    "hybrid"
+  ],
+  "runs": 30,
+  "configs": [
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 2,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "n2"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "n5"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 10,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "n10"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 20,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "n20"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 86400000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 60000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 300000,
+      "name": "off1m"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 86400000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 600000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 300000,
+      "name": "off10m"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 86400000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 3600000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 300000,
+      "name": "off1h"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 86400000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 21600000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 300000,
+      "name": "off6h"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 2,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "rate2"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 50,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "rate50"
+    }
+  ]
+}

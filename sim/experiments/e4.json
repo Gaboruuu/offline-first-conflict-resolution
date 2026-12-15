@@ -1,0 +1,132 @@
+{
+  "experiment": "e4",
+  "description": "RQ3: loss and cost per field class; each workload touches one class only (mixed: all).",
+  "strategies": [
+    "lww",
+    "vv",
+    "automerge",
+    "yjs",
+    "hybrid"
+  ],
+  "runs": 30,
+  "configs": [
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "simple",
+      "opMix": {
+        "setField": 1
+      },
+      "fields": [
+        "name",
+        "currency",
+        "billingCycle",
+        "category",
+        "isActive",
+        "notes"
+      ]
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "critical",
+      "opMix": {
+        "setField": 1
+      },
+      "fields": [
+        "amountCents",
+        "nextPaymentDate"
+      ]
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "set",
+      "opMix": {
+        "addTag": 2,
+        "removeTag": 1
+      }
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "append",
+      "opMix": {
+        "addPayment": 1
+      }
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "counter",
+      "opMix": {
+        "increment": 1
+      }
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 20,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 10,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "mixed"
+    }
+  ]
+}
