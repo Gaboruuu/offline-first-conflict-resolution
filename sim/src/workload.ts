@@ -135,7 +135,7 @@ export function makeIntentGenerator(config: RandomConfig, client: string, p: Prn
     const id = doc.id;
     switch (kind) {
       case 'setField': {
-        const field = p.choice(SCALAR_FIELDS);
+        const field = p.choice(config.fields ?? SCALAR_FIELDS);
         switch (field) {
           case 'name':
             return { kind, id, field, value: `${client}-name-${counter}` };
