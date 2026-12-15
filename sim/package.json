@@ -17,7 +17,8 @@
     "compare": "tsx src/compare.ts",
     "experiments": "tsx src/parallel.ts",
     "benchmarks": "tsx src/benchmarks.ts",
-    "loc": "tsx src/loc.ts"
+    "loc": "tsx src/loc.ts",
+    "e2e": "tsx src/e2e.ts"
   },
   "devDependencies": {
     "@automerge/automerge": "^3.5.0",
