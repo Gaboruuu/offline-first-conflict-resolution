@@ -19,7 +19,8 @@
     "benchmarks": "tsx src/benchmarks.ts",
     "loc": "tsx src/loc.ts",
     "e2e": "tsx src/e2e.ts",
-    "example": "tsx src/example.ts"
+    "example": "tsx src/example.ts",
+    "figures": "tsx scripts/figures.ts"
   },
   "devDependencies": {
     "@automerge/automerge": "^3.5.0",

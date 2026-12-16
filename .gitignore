@@ -52,6 +52,11 @@ server/data/
 # Simulator output (only the case study is kept; the paper cites it)
 sim/out/*
 !sim/out/case-study/
+!sim/out/e1/
+!sim/out/e2/
+!sim/out/e3/
+!sim/out/e4/
+sim/out/e*/runs.jsonl
 
 # Local assistant notes (never committed)
 CLAUDE.md
