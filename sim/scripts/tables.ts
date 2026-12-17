@@ -2,7 +2,7 @@
  * `npm run tables`: the case-study tables and figure data of the paper, generated from `sim/out/case-study/`
  * (written by `npm run case-study`) into `paper/generated/`. Never edit the generated files by hand.
  *
- *   scenarios.tex  outcome and payload of C1-C6 per strategy (from results.md, the scripted-scenario table)
+ *   scenarios.tex  outcome of C1-C6 and their total payload per strategy (from results.md, the scripted-scenario table)
  *   random.tex     the small random workload, mean and sd over the seeds (from runs.jsonl)
  *   byclass.tex    lost / judged operations per field class, summed over the seeds (from runs.jsonl)
  *   random.dat     loss rate and payload per strategy, read by pgfplots for the figure
@@ -106,11 +106,10 @@ export function scenariosTex(rows: ScenarioRow[]): string {
   };
   const head = ['', ...strats.map((s) => LABEL[s] ?? s)].join(' & ');
   const out = [HEADER, `\\begin{tabular}{@{}l${'r'.repeat(strats.length)}@{}}`, '\\toprule', `${head} \\\\`, '\\midrule'];
-  out.push(`\\multicolumn{${strats.length + 1}}{@{}l}{\\emph{Outcome of the scenario operations}} \\\\`);
   for (const sc of scenarios) out.push(`${sc} & ${strats.map((st) => outcomeCell(get(sc, st))).join(' & ')} \\\\`);
   out.push('\\midrule');
-  out.push(`\\multicolumn{${strats.length + 1}}{@{}l}{\\emph{Payload (bytes)}} \\\\`);
-  for (const sc of scenarios) out.push(`${sc} & ${strats.map((st) => String(get(sc, st).payloadBytes)).join(' & ')} \\\\`);
+  const total = (st: string) => scenarios.reduce((sum, sc) => sum + get(sc, st).payloadBytes, 0);
+  out.push(`Payload (KB) & ${strats.map((st) => (total(st) / 1000).toFixed(1)).join(' & ')} \\\\`);
   out.push('\\bottomrule', '\\end{tabular}', '');
   return out.join('\n');
 }

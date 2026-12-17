@@ -1,0 +1,104 @@
+{
+  "experiment": "e3",
+  "description": "RQ2: payload, state and sync time against the number of operations and of records.",
+  "strategies": [
+    "lww",
+    "vv",
+    "automerge",
+    "yjs",
+    "hybrid"
+  ],
+  "runs": 30,
+  "configs": [
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 50,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 2.5,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "ops1e2"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 50,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 25,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "ops1e3"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 50,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 250,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "ops1e4"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 10,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 25,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "rec10"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 100,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 25,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "rec100"
+    },
+    {
+      "kind": "random",
+      "seed": 20261215,
+      "clients": 5,
+      "initialRecords": 1000,
+      "durationMs": 28800000,
+      "opsPerClientPerHour": 25,
+      "offline": {
+        "meanOnlineMs": 1800000,
+        "meanOfflineMs": 1800000
+      },
+      "skewMs": [],
+      "syncIntervalMs": 60000,
+      "name": "rec1000"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+\section{Discussion}\label{sec:discussion}
+
+\emph{RQ1.} Record-level LWW loses one operation in six to one in three in ordinary use, a quarter of those that
+have a concurrent one, and one in twelve even with two devices. The loss needs no real conflict (C1), grows with the
+devices and the offline time, and a skew of an hour or more adds up to 20 points of stale writes. For data that users
+care about, record-level LWW is not a safe default.
+
+\emph{RQ2.} The CRDT libraries lose 5 to 45 times fewer operations than LWW on mixed workloads and, contrary to the common
+concern, send up to half as many bytes in all but three configurations. Their cost lies elsewhere: Automerge, whose state is the smallest, needs 5 to 21 times the CPU of S4
+and WebAssembly, which React Native's default engine lacks.
+
+\emph{RQ3.} Sets, append-only lists and counters should be CRDTs: they lose nothing, while treating them as values
+loses up to a third of the operations or floods the user with conflicts. Simple fields suit an ordered register,
+which loses a few percent of concurrent writes by design; critical fields need a multi-value register, since LWW and
+every library lose their concurrent writes silently.
+
+\emph{RQ4.} Yes, with one qualification. S4 loses significantly fewer operations than LWW everywhere (0.8\% against
+16.2\% by default) and never significantly more than a library, surfaces exactly the critical conflicts, converges
+in every run and is immune to clock skew; it sends the least data in 18 of 27 configurations and uses less CPU than
+Automerge everywhere. It does not cost less than a full CRDT in state: per-field stamps and contexts keep it 10--30\%
+above LWW and Yjs in most configurations and at 2 to 4.5 times Automerge, whose compressed columnar
+format~\cite{kleppmann2017json} JSON cannot match. Our expectations (Section~\ref{sec:related}) hold for convergence,
+loss and payload, not for state size, and S4 needs more code than LWW or a library adapter.
+
+\emph{Comparison with existing approaches.} Our results quantify the warnings about
+LWW~\cite{kleppmann2017ddia,saito2005optimistic}; column-level merging as in WatermelonDB~\cite{watermelondbdocs}
+would avoid C1 but not the loss on sets and counters, and Dynamo-style siblings~\cite{decandia2007dynamo} push even
+mergeable conflicts to the user. Our sizes match crdt-benchmarks to the byte for
+Yjs and confirm that Automerge's encoding is the most compact~\cite{crdtbenchmarks}. S4 builds on delta-state
+CRDTs~\cite{almeida2018delta} but chooses the semantics per field class, which lets it surface the critical
+conflicts that every library resolves silently.
+
+\subsection{Threats to validity}
+\emph{Construct.} Loss follows our definition of a legitimate outcome (Definition~\ref{def:outcome}): policy choices
+are reported as ambiguous, and concurrent writes of a SIMPLE field count as lost for S4 too, so the definition does
+not favour the hybrid. S1, S2 and S4 encode their state and messages as JSON, the libraries in binary, which favours
+S3. \emph{Internal.} The simulator is deterministic, every strategy receives the same operations, and the measurement
+was validated on public data and against the real server. CPU times come from 20 parallel runs on one laptop (Intel
+Core Ultra 7 155H, mains power, balanced power plan) and are comparable only between strategies. \emph{External.} The
+workloads are synthetic (operation mix, exponential periods, uniform choice of records), one application was
+studied, and no phone took part in the measured runs. \emph{Conclusion.} Thirty seeds per
+configuration, non-parametric tests and the Holm correction keep the family-wise error rate of each experiment at
+5\%.

@@ -12,32 +12,32 @@ Outcomes follow the oracle of the paper: preserved, superseded, surfaced, lost, 
 | C1 | vv | notes="Student discount until June 2027", category="MUSIC" | 0 | 0 | 0 | 0 | 0 | yes | 5495 |
 | C1 | automerge | notes="Student discount until June 2027", category="MUSIC" | 0 | 0 | 0 | 0 | 0 | yes | 1744 |
 | C1 | yjs | notes="Student discount until June 2027", category="MUSIC" | 0 | 0 | 0 | 0 | 0 | yes | 387 |
-| C1 | hybrid | notes="Student discount until June 2027", category="MUSIC" | 0 | 0 | 0 | 0 | 0 | yes | 1147 |
+| C1 | hybrid | notes="Student discount until June 2027", category="MUSIC" | 0 | 0 | 0 | 0 | 0 | yes | 1098 |
 | C2 | lww | amountCents=14500 | 1 | 0 | 0 | 0 | 0 | yes | 1988 |
 | C2 | vv | amountCents=14500 | 0 | 1 | 0 | 0 | 1 | yes | 5542 |
 | C2 | automerge | amountCents=14500 | 1 | 0 | 0 | 0 | 0 | yes | 1670 |
 | C2 | yjs | amountCents=16000 | 1 | 0 | 0 | 0 | 0 | yes | 298 |
-| C2 | hybrid | amountCents=14500 | 0 | 1 | 0 | 0 | 1 | yes | 1259 |
+| C2 | hybrid | amountCents=14500 | 0 | 1 | 0 | 0 | 1 | yes | 1149 |
 | C3 | lww | notes="Resuming in January", isActive=false | 0 | 0 | 2 | 0 | 0 | yes | 1438 |
 | C3 | vv | notes="Resuming in January", isActive=false | 0 | 0 | 2 | 0 | 1 | yes | 5051 |
 | C3 | automerge | notes=(deleted), isActive=(deleted) | 0 | 0 | 2 | 0 | 0 | yes | 1777 |
 | C3 | yjs | notes=(deleted), isActive=(deleted) | 0 | 0 | 2 | 0 | 0 | yes | 222 |
-| C3 | hybrid | notes="Resuming in January", isActive=false | 0 | 0 | 2 | 0 | 0 | yes | 1017 |
+| C3 | hybrid | notes="Resuming in January", isActive=false | 0 | 0 | 2 | 0 | 0 | yes | 985 |
 | C4 | lww | name="Netflix Premium" | 1 | 0 | 0 | 1 | 0 | yes | 2621 |
 | C4 | vv | name="Netflix Standard" | 0 | 0 | 0 | 0 | 0 | yes | 5414 |
 | C4 | automerge | name="Netflix Standard" | 0 | 0 | 0 | 0 | 0 | yes | 1507 |
 | C4 | yjs | name="Netflix Standard" | 0 | 0 | 0 | 0 | 0 | yes | 370 |
-| C4 | hybrid | name="Netflix Standard" | 0 | 0 | 0 | 0 | 0 | yes | 1076 |
+| C4 | hybrid | name="Netflix Standard" | 0 | 0 | 0 | 0 | 0 | yes | 1051 |
 | C5 | lww | tags=["essential","mobile","shared"] | 3 | 0 | 0 | 0 | 0 | yes | 2521 |
 | C5 | vv | tags=["essential","mobile","shared"] | 0 | 3 | 0 | 0 | 1 | yes | 8234 |
 | C5 | automerge | tags=["family","mobile","shared","work"] | 0 | 0 | 0 | 0 | 0 | yes | 2825 |
 | C5 | yjs | tags=["family","mobile","shared","work"] | 0 | 0 | 0 | 0 | 0 | yes | 480 |
-| C5 | hybrid | tags=["family","mobile","shared","work"] | 0 | 0 | 0 | 0 | 0 | yes | 1318 |
+| C5 | hybrid | tags=["family","mobile","shared","work"] | 0 | 0 | 0 | 0 | 0 | yes | 1353 |
 | C6 | lww | sharedWith=2 | 2 | 0 | 0 | 0 | 0 | yes | 2600 |
 | C6 | vv | sharedWith=2 | 2 | 0 | 0 | 0 | 0 | yes | 8185 |
 | C6 | automerge | sharedWith=4 | 0 | 0 | 0 | 0 | 0 | yes | 2637 |
 | C6 | yjs | sharedWith=4 | 0 | 0 | 0 | 0 | 0 | yes | 528 |
-| C6 | hybrid | sharedWith=4 | 0 | 0 | 0 | 0 | 0 | yes | 1446 |
+| C6 | hybrid | sharedWith=4 | 0 | 0 | 0 | 0 | 0 | yes | 1418 |
 
 ### C1: Concurrent edits of different fields of one record
 
@@ -106,7 +106,7 @@ Ideal outcome: counter semantics. sharedWith starts at 1 and each of c1, c2 and 
 | vv | 62.8 ± 8.5 | 0.6 ± 0.5 | 0.010 ± 0.009 | 0.014 ± 0.013 | 0.032 ± 0.029 | 0 ± 0 | 5/5 | 146879 ± 33127 | 2326.8 ± 302.9 | 9242 ± 824 | 3.74 ± 0.38 |
 | automerge | 62.8 ± 8.5 | 0.8 ± 0.8 | 0.012 ± 0.012 | 0.017 ± 0.016 | 0 ± 0 | 0 ± 0 | 5/5 | 44328 ± 11540 | 698.6 ± 101.3 | 3011 ± 398 | 1.48 ± 0.32 |
 | yjs | 62.8 ± 8.5 | 0.8 ± 0.8 | 0.012 ± 0.012 | 0.017 ± 0.016 | 0 ± 0 | 0 ± 0 | 5/5 | 21023 ± 7742 | 332.1 ± 93.7 | 3726 ± 609 | 1.80 ± 0.10 |
-| hybrid | 62.8 ± 8.5 | 0.4 ± 0.5 | 0.006 ± 0.009 | 0.009 ± 0.012 | 0.006 ± 0.009 | 0 ± 0 | 5/5 | 32318 ± 7337 | 511.6 ± 65.0 | 6187 ± 578 | 2.41 ± 0.22 |
+| hybrid | 62.8 ± 8.5 | 0.4 ± 0.5 | 0.006 ± 0.009 | 0.009 ± 0.012 | 0.006 ± 0.009 | 0 ± 0 | 5/5 | 28602 ± 6710 | 452.5 ± 60.0 | 4104 ± 425 | 1.60 ± 0.12 |
 
 Lost ops by field class (sum over the seeds):
 

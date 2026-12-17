@@ -1,0 +1,110 @@
+{
+ "name": "W1",
+ "title": "Worked example: two clients edit one record offline",
+ "expected": "Ideal: notes from c2, both prices surfaced as a conflict, tags {family, 4k}, sharedWith 2.",
+ "clients": [
+  "c1",
+  "c2"
+ ],
+ "initial": [
+  {
+   "kind": "create",
+   "id": "00000000-0000-4000-8000-0000000000e1",
+   "fields": {
+    "name": "Netflix",
+    "amountCents": 4999,
+    "currency": "RON",
+    "billingCycle": "MONTHLY",
+    "nextPaymentDate": "2026-11-03",
+    "category": "Streaming",
+    "isActive": true,
+    "notes": ""
+   }
+  },
+  {
+   "kind": "addTag",
+   "id": "00000000-0000-4000-8000-0000000000e1",
+   "tag": "family"
+  },
+  {
+   "kind": "increment",
+   "id": "00000000-0000-4000-8000-0000000000e1",
+   "by": 1
+  }
+ ],
+ "steps": [
+  {
+   "t": 60000,
+   "client": "c1",
+   "do": "offline"
+  },
+  {
+   "t": 60000,
+   "client": "c2",
+   "do": "offline"
+  },
+  {
+   "t": 120000,
+   "client": "c1",
+   "do": "op",
+   "op": {
+    "kind": "setField",
+    "id": "00000000-0000-4000-8000-0000000000e1",
+    "field": "amountCents",
+    "value": 5499
+   }
+  },
+  {
+   "t": 150000,
+   "client": "c1",
+   "do": "op",
+   "op": {
+    "kind": "addTag",
+    "id": "00000000-0000-4000-8000-0000000000e1",
+    "tag": "4k"
+   }
+  },
+  {
+   "t": 180000,
+   "client": "c2",
+   "do": "op",
+   "op": {
+    "kind": "setField",
+    "id": "00000000-0000-4000-8000-0000000000e1",
+    "field": "notes",
+    "value": "annual plan"
+   }
+  },
+  {
+   "t": 200000,
+   "client": "c2",
+   "do": "op",
+   "op": {
+    "kind": "setField",
+    "id": "00000000-0000-4000-8000-0000000000e1",
+    "field": "amountCents",
+    "value": 5999
+   }
+  },
+  {
+   "t": 220000,
+   "client": "c2",
+   "do": "op",
+   "op": {
+    "kind": "increment",
+    "id": "00000000-0000-4000-8000-0000000000e1",
+    "by": 1
+   }
+  },
+  {
+   "t": 300000,
+   "client": "c1",
+   "do": "online"
+  },
+  {
+   "t": 360000,
+   "client": "c2",
+   "do": "online"
+  }
+ ]
+}

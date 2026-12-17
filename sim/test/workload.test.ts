@@ -92,3 +92,14 @@ test('the random workload generates the same intents for every strategy', () => 
     assert.ok(v.every((x) => deepEqual(x.docs, v[0]!.docs) && deepEqual(x.conflicts, v[0]!.conflicts)), w.strategy.name);
   }
 });
+
+test('a field restriction limits setField to the given fields', () => {
+  assert.throws(() => parseConfig({ ...RANDOM, fields: ['colour'] }), /unknown scalar field/);
+  assert.throws(() => parseConfig({ ...RANDOM, fields: [] }), /non-empty/);
+  const c = parseConfig({ ...RANDOM, opMix: { setField: 1 }, fields: ['notes', 'category'] });
+  const { world, endTime } = prepareRun(c);
+  world.run(endTime);
+  const fields = world.log.filter((r) => r.op.kind === 'setField').map((r) => (r.op as { field: string }).field);
+  assert.ok(fields.length > 10);
+  assert.ok(fields.every((f) => f === 'notes' || f === 'category'));
+});

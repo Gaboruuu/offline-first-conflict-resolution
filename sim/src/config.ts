@@ -3,7 +3,14 @@
  * *random* (a seeded workload, used by the experiments). `parseConfig` checks a parsed JSON value and fills in
  * defaults, so that the rest of the simulator can trust the types.
  */
-import { isStrategyName, type Op, type OpKind, type StrategyName } from '../../packages/sync-core/src/index';
+import {
+  SCALAR_FIELDS,
+  isStrategyName,
+  type Op,
+  type OpKind,
+  type ScalarFieldName,
+  type StrategyName,
+} from '../../packages/sync-core/src/index';
 
 export const OP_KINDS: readonly OpKind[] = [
   'create',
@@ -35,6 +42,8 @@ export interface RandomConfig {
   /** Per-client skew (missing entries are 0), or a distribution with scale in ms. */
   skewMs: SkewSpec;
   syncIntervalMs: number;
+  /** Scalar fields a setField may write (all when absent); used to isolate one field class (experiment E4). */
+  fields?: ScalarFieldName[];
 }
 
 export type ScriptAction = 'op' | 'offline' | 'online' | 'sync';
@@ -127,7 +136,16 @@ function parseRandom(c: Record<string, unknown>): RandomConfig {
     },
     skewMs,
     syncIntervalMs: num(c.syncIntervalMs, 'syncIntervalMs', { min: 1 }),
+    ...(c.fields === undefined ? {} : { fields: parseFields(c.fields) }),
   };
+}
+
+function parseFields(v: unknown): ScalarFieldName[] {
+  if (!Array.isArray(v) || v.length === 0) fail('fields', 'must be a non-empty list of scalar field names');
+  return v.map((f, i) => {
+    if (!(SCALAR_FIELDS as readonly unknown[]).includes(f)) fail(`fields[${i}]`, `unknown scalar field ${JSON.stringify(f)}`);
+    return f as ScalarFieldName;
+  });
 }
 
 function parseScripted(c: Record<string, unknown>): ScriptedConfig {

@@ -42,6 +42,7 @@ import {
 import { validateOp, type Op } from '../ops';
 import type { Conflict, Env, Replica, SyncStrategy } from '../strategy';
 import { deepEqual } from '../util';
+import { decodeRecord, encodeRecord, isCompact, type CompactRecord, type PlainRecord } from './hybridCodec';
 import { PeerLog, type MessageHeader, type PeerState } from './peerLog';
 
 export type DeletePolicy = 'editWins' | 'deleteWins';
@@ -65,10 +66,15 @@ interface WireRecord extends HybridRecord {
   id: RecordId;
 }
 
+/** A record on the wire: its id and the compact encoding of the entries carried (hybridCodec.ts). */
+interface CompactWireRecord extends CompactRecord {
+  id: RecordId;
+}
+
 interface HybridMessage extends MessageHeader {
   /** Sender's clock, present when the message carries data. */
   h?: Stamp;
-  r: WireRecord[];
+  r: CompactWireRecord[];
 }
 
 interface HybridState {
@@ -76,9 +82,13 @@ interface HybridState {
   replicaId: ReplicaId;
   policy: DeletePolicy;
   clock: Stamp;
-  records: Record<RecordId, HybridRecord>;
+  /** Compact records; states saved before the compact encoding hold plain records and are still read. */
+  records: Record<RecordId, CompactRecord | HybridRecord>;
   peers: Record<ReplicaId, PeerState>;
 }
+
+const toPlain = (rec: HybridRecord): PlainRecord => rec as unknown as PlainRecord;
+const fromPlain = (rec: PlainRecord): HybridRecord => rec as unknown as HybridRecord;
 
 const TAG = 't:';
 const PAYMENT = 'p:';
@@ -114,7 +124,9 @@ class HybridReplica implements Replica {
     private readonly policy: DeletePolicy,
     state?: HybridState,
   ) {
-    this.records = new Map(Object.entries(state?.records ?? {}));
+    this.records = new Map(
+      Object.entries(state?.records ?? {}).map(([id, r]) => [id, isCompact(r) ? fromPlain(decodeRecord(r)) : r]),
+    );
     this.clock = state ? lww.fromStamp(state.clock) : hlc.initialHlc(replicaId);
     this.log = new PeerLog(() => this.allKeys(), state?.peers ?? {});
   }
@@ -258,7 +270,9 @@ class HybridReplica implements Replica {
       if (k !== CTX) wire.e[k] = rec.e[k]!;
     }
     const r = [...byRecord.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    const message: HybridMessage = r.length > 0 ? { ...header, h: lww.toStamp(this.clock), r } : { ...header, r };
+    const wire: CompactWireRecord[] = r.map((x) => ({ id: x.id, ...encodeRecord(toPlain(x)) }));
+    const message: HybridMessage =
+      wire.length > 0 ? { ...header, h: lww.toStamp(this.clock), r: wire } : { ...header, r: wire };
     return encodeJson(message);
   }
 
@@ -266,7 +280,8 @@ class HybridReplica implements Replica {
     const message = decodeJson<HybridMessage>(bytes);
     if (!this.log.accept(peer, message, message.r.length > 0)) return;
     if (message.h) this.clock = hlc.receive(this.clock, lww.fromStamp(message.h), this.env.now());
-    for (const incoming of message.r) {
+    for (const compact of message.r) {
+      const incoming: WireRecord = { id: compact.id, ...fromPlain(decodeRecord(compact)) };
       const local = this.records.get(incoming.id) ?? { ctx: causal.EMPTY_CTX, e: {} };
       const rec: HybridRecord = { ctx: causal.merge(local.ctx, incoming.ctx), e: { ...local.e } };
       const track = (k: string, before: unknown, after: unknown, theirs: unknown) => {
@@ -287,8 +302,8 @@ class HybridReplica implements Replica {
   }
 
   save(): Uint8Array {
-    const records: Record<RecordId, HybridRecord> = {};
-    for (const [id, r] of this.records) records[id] = r;
+    const records: Record<RecordId, CompactRecord> = {};
+    for (const [id, r] of this.records) records[id] = encodeRecord(toPlain(r));
     const state: HybridState = {
       strategy: 'hybrid',
       replicaId: this.replicaId,

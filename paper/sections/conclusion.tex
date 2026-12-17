@@ -1,11 +1,13 @@
 \section{Conclusions and Future Work}\label{sec:conclusion}
 
-We built a test bench with five interchangeable conflict resolution strategies and an oracle that counts lost
-operations, and proposed a convergent type-aware hybrid strategy. The case study already separates the strategies: whole-record LWW loses edits even
-without a real conflict and lets stale values win under clock skew, version vectors surface conflicts that a set or a
-counter could merge, the CRDT libraries decide true conflicts silently, and the hybrid strategy reaches the ideal
-outcome in all scenarios with less payload than LWW and Automerge, at the price of a larger state.
+We compared four families of conflict resolution strategies on one offline-first mobile application and proposed
+a type-aware hybrid strategy, proved convergent and immune to clock skew. Over 4050 runs,
+record-level LWW lost 3--36\% of the operations, more under clock skew; the CRDT libraries lost an order of magnitude
+less and mostly sent less data than LWW, but decided true conflicts silently, and Automerge cost 5 to 21 times
+the CPU of the hybrid. The
+hybrid strategy lost the fewest operations, surfaced exactly the conflicts on critical fields, converged in every run
+and sent the least data in most configurations; its persistent state, however, stays above that of LWW, Yjs and
+Automerge. Per-field merge semantics are worth their extra code for records that matter to users.
 
-The next steps are the validation of the harness on public CRDT benchmark workloads, the full experiments E1--E6
-with 30 seeds per configuration and the statistical tests of Section~\ref{sec:setup}, the reduction of the hybrid's
-metadata, and the replay of a subset of the scenarios on emulators and a phone.
+Future work: a binary encoding and compacted contexts for a smaller hybrid state, runs on emulators and phones, and
+workloads from real usage traces.
