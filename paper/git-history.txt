@@ -1,0 +1,98 @@
+* fedb3c8 2026-12-17 10:54:25 +0200 Gaboruuu Fit the article into the 16-page limit of the journal (HEAD -> paper/lab9-12)
+* 5207de1 2026-12-17 10:54:25 +0200 Gaboruuu Update the conclusions and abstract with the experiment results
+* 753862f 2026-12-17 10:54:25 +0200 Gaboruuu Discuss the research questions, related approaches and threats to validity
+* 8c932a2 2026-12-17 10:54:25 +0200 Gaboruuu Write the results of experiments E1-E6
+* e4ea1e8 2026-12-17 10:54:25 +0200 Gaboruuu Show the total payload of the scripted scenarios in one row
+* f140062 2026-12-17 10:44:00 +0200 Gaboruuu Record the results of experiments E1-E4 (30 seeds per configuration)
+* 2543936 2026-12-16 22:18:04 +0200 Gaboruuu Generate result figures and tables from the experiment summaries
+* 2c4013c 2026-12-16 21:54:36 +0200 Gaboruuu Resume interrupted experiment runs from a checkpoint and start the longest runs first
+* 2aba859 2026-12-15 23:08:53 +0200 Gaboruuu Revise the introduction: open problem, original contribution and outline
+* 173d825 2026-12-15 23:08:30 +0200 Gaboruuu Condense the Related Work section
+* 9e10658 2026-12-15 23:07:59 +0200 Gaboruuu Shorten the case study to the scripted scenarios
+* e9c4014 2026-12-15 23:07:32 +0200 Gaboruuu Describe the workloads, the experiment grid and the validation of the bench
+* c9d95a4 2026-12-15 23:06:13 +0200 Gaboruuu Write the worked example section
+* 59f2e96 2026-12-15 23:05:46 +0200 Gaboruuu Formalise the hybrid strategy with its algorithm and convergence results
+* 571b35d 2026-12-15 23:04:01 +0200 Gaboruuu Add the worked example scenario and its generated table
+* 6acb8a0 2026-12-15 23:02:43 +0200 Gaboruuu Replay the case-study scenarios against the real server over HTTP
+* b4a5c21 2026-12-15 23:00:49 +0200 Gaboruuu Measure implementation size of each strategy (E6)
+* a96b935 2026-12-15 22:59:52 +0200 Gaboruuu Validate size measurement against the public crdt-benchmarks results
+* bc20367 2026-12-15 22:51:27 +0200 Gaboruuu Add configurations of experiments E1-E4
+* e2e25cf 2026-12-15 22:51:26 +0200 Gaboruuu Run experiments on parallel worker processes
+* 6e1ec73 2026-12-15 22:39:09 +0200 Gaboruuu Add Mann-Whitney U tests with Holm correction for strategy comparisons
+* a72e933 2026-12-15 22:37:37 +0200 Gaboruuu Let random workloads restrict setField to chosen fields
+* a8f5509 2026-12-15 22:35:11 +0200 Gaboruuu Re-run the case study with the compact hybrid encoding
+* 9b1f0e0 2026-12-15 22:34:37 +0200 Gaboruuu Encode hybrid records compactly in state and messages
+*   36f8fa3 2026-11-18 22:16:12 +0200 Gabor Gabriel-Ionut Merge pull request #6 from Gaboruuu/paper/lab5-8 (origin/main, main)
+|\  
+| * 47ca413 2026-11-18 22:15:06 +0200 Gaboruuu Set the institutional e-mail address in the article (origin/paper/lab5-8, paper/lab5-8)
+| * 9162057 2026-11-18 22:08:43 +0200 Gaboruuu Add Lab 5-8 report mapping requirements to deliverables
+| * 2016afa 2026-11-18 22:08:43 +0200 Gaboruuu Write the case study section with generated result tables
+| * b41115f 2026-11-18 22:08:43 +0200 Gaboruuu Write the experimental design and technology choices
+| * 0a1c02d 2026-11-18 22:08:42 +0200 Gaboruuu Write the formal model and metric definitions
+| * 33afe3a 2026-11-18 22:08:42 +0200 Gaboruuu Write the Related Work section
+| * da4c212 2026-11-18 22:08:42 +0200 Gaboruuu Add LaTeX skeleton of the article
+|/  
+*   ca177a2 2026-11-18 15:29:11 +0200 Gabor Gabriel-Ionut Merge pull request #5 from Gaboruuu/feature/app-sync
+|\  
+| * 814cfc3 2026-11-18 15:28:18 +0200 Gaboruuu Install sync-core dependencies in the app CI job (origin/feature/app-sync, feature/app-sync)
+| * 700e035 2026-11-18 15:20:07 +0200 Gaboruuu Add developer settings for strategy, clock skew and metrics export
+| * 2854a3a 2026-11-18 15:18:41 +0200 Gaboruuu Add conflict resolution screen
+| * f1111f1 2026-11-18 15:16:53 +0200 Gaboruuu Replace the repository with a strategy-based sync repository
+| * 35d01d6 2026-11-18 15:06:46 +0200 Gaboruuu Persist the replica state in the local database
+| * 8b131b1 2026-11-18 15:03:30 +0200 Gaboruuu Add tags, payment history and shared-with counter to the subscription model and form
+|/  
+*   e93a7d8 2026-11-17 22:59:28 +0200 Gabor Gabriel-Ionut Merge pull request #4 from Gaboruuu/feature/hybrid
+|\  
+| * 53f7202 2026-11-17 22:58:18 +0200 Gaboruuu Add hybrid strategy to the case study results (origin/feature/hybrid, feature/hybrid)
+| * fe403ae 2026-11-17 22:58:14 +0200 Gaboruuu Implement type-aware hybrid strategy (S4)
+| * b734aea 2026-11-17 22:58:13 +0200 Gaboruuu Implement OR-Set with add-wins semantics
+| * bd9e4d0 2026-11-17 22:58:13 +0200 Gaboruuu Implement multi-value register with causal contexts
+| * 2177493 2026-11-17 22:58:13 +0200 Gaboruuu Implement grow-only set keyed by id
+| * 1230a41 2026-11-17 22:58:13 +0200 Gaboruuu Implement PN-Counter
+| * f72cac3 2026-11-17 22:58:12 +0200 Gaboruuu Implement LWW register with hybrid logical clock stamps
+|/  
+*   718c8a8 2026-11-17 21:44:46 +0200 Gabor Gabriel-Ionut Merge pull request #3 from Gaboruuu/feature/case-study
+|\  
+| * ca51518 2026-11-17 21:42:11 +0200 Gaboruuu Run the case study and record its results (origin/feature/case-study, feature/case-study)
+| * a45758b 2026-11-17 21:42:08 +0200 Gaboruuu Keep every dot of equal concurrent values in the version-vector strategy
+| * 5a84829 2026-11-17 21:37:44 +0200 Gaboruuu Add small randomized workload for the case study
+| * 1bd6979 2026-11-17 21:36:22 +0200 Gaboruuu Add six scripted conflict scenarios
+| * 1315e9b 2026-11-17 21:36:10 +0200 Gaboruuu Add initial dataset for the case study
+|/  
+*   df1d580 2026-11-17 15:23:37 +0200 Gabor Gabriel-Ionut Merge pull request #2 from Gaboruuu/feature/simulator
+|\  
+| * c7e2fc4 2026-11-17 15:21:12 +0200 Gaboruuu Test that simulation runs are reproducible (origin/feature/simulator, feature/simulator)
+| * c9c0a23 2026-11-17 15:21:12 +0200 Gaboruuu Accept the simulator config file as a positional argument
+| * 1d8e764 2026-11-17 15:19:20 +0200 Gaboruuu Write run results as JSON lines and aggregate them to CSV
+| * 7907682 2026-11-17 15:17:24 +0200 Gaboruuu Add ground-truth oracle for lost, superseded and surfaced operations
+| * 3dd2200 2026-11-17 15:15:50 +0200 Gaboruuu Add scripted and random workload generators
+| * 89bafef 2026-11-17 15:15:18 +0200 Gaboruuu Add discrete-event simulation of clients, server and connectivity
+| * 0d7a4bd 2026-11-17 15:12:08 +0200 Gaboruuu Run simulator tests in CI
+| * 2183715 2026-11-17 15:12:04 +0200 Gaboruuu Add simulator skeleton with seeded random generator
+|/  
+*   cc2446b 2026-11-17 15:03:07 +0200 Gabor Gabriel-Ionut Merge pull request #1 from Gaboruuu/feature/sync-server
+|\  
+| * e9cf2e5 2026-11-17 14:59:33 +0200 Gaboruuu Build server and simulator images from the repository root (origin/feature/sync-server, feature/sync-server)
+| * 23814b7 2026-11-17 14:51:13 +0200 Gaboruuu Add strategy-agnostic sync endpoint
+| * f6ec92f 2026-11-17 14:50:15 +0200 Gaboruuu Add SQLite storage for replica state and sync metrics
+| * 5cc02e6 2026-11-17 14:48:18 +0200 Gaboruuu Run the server with tsx so it can import sync-core
+|/  
+*   2b15882 2026-11-13 23:27:23 +0200 Gaboruuu Merge feature/strategies
+|\  
+| * 238e1b7 2026-11-13 23:27:23 +0200 Gaboruuu Add convergence conformance suite for all strategies (origin/feature/strategies, feature/strategies)
+| * 6723fd2 2026-11-13 23:26:30 +0200 Gaboruuu Add strategy registry
+| * 48001f5 2026-11-13 23:25:51 +0200 Gaboruuu Implement Yjs strategy as CRDT control
+| * 99f3e85 2026-11-13 23:24:02 +0200 Gaboruuu Implement Automerge strategy (S3)
+| * 0f298b3 2026-11-13 23:21:00 +0200 Gaboruuu Implement version-vector strategy with field merge and surfaced conflicts (S2)
+| * cde1302 2026-11-13 23:13:22 +0200 Gaboruuu Implement last-write-wins strategy (S1)
+|/  
+* 3e03873 2026-11-13 22:46:38 +0200 Gaboruuu Implement version vectors and hybrid logical clocks
+* 081823f 2026-11-13 22:44:38 +0200 Gaboruuu Add deterministic JSON codec for sync messages
+* fd0792f 2026-11-13 22:43:44 +0200 Gaboruuu Define the replicated data model, operations and SyncStrategy interface
+* c5b89cb 2026-11-13 22:42:14 +0200 Gaboruuu Run sync-core tests in CI
+* 78bd105 2026-11-13 22:42:13 +0200 Gaboruuu Add sync-core package skeleton
+* 4d6f685 2026-11-13 22:36:13 +0200 Gaboruuu Document Docker usage for the server
+* 477d55b 2026-11-13 22:36:08 +0200 Gaboruuu Ignore local planning notes
+* 6c96204 2026-11-12 21:51:08 +0200 Gaboruuu Add Docker setup for the sync server
+* 0da45a2 2026-11-12 21:51:02 +0200 Gaboruuu Add CI workflow for typecheck and tests
+* a3b9915 2026-11-12 21:50:55 +0200 Gaboruuu Import SubTrack app and server from the mobile course project
