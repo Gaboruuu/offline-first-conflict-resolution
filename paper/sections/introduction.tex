@@ -28,19 +28,16 @@ from its results.
 \end{description}
 
 \subsection{Contributions}
-(1)~A test bench in which LWW, version vectors, Automerge, Yjs and a new hybrid strategy are interchangeable
-implementations of one interface, running unchanged in a React Native application, a Node.js server and a
-deterministic simulator, with the byte measurement validated on a public benchmark suite. (2)~A ground-truth oracle
+(1)~A test bench in which LWW, version vectors, Automerge, Yjs and a new hybrid strategy implement one interface
+and run unchanged in a React Native application, a Node.js server and a deterministic simulator. (2)~A ground-truth oracle
 that classifies every user operation as preserved, superseded, surfaced or lost, so that data loss is counted rather
 than estimated. (3)~The original part, a \emph{type-aware hybrid strategy} that composes small delta-state CRDTs per
 field class, surfaces only the conflicts on critical fields, and is proved convergent and immune to clock skew on
 causally ordered writes. (4)~An evaluation in 4050 simulated runs that quantifies, with statistical tests, the loss of
 LWW, the overhead of the CRDT libraries and the trade-off of the hybrid.
 
-The new knowledge is quantitative: how many edits LWW loses as clients, offline time and clock skew grow, what the
-history of a CRDT library costs on records, and that per-field CRDTs keep almost all edits at a cost close to LWW's.
-Section~\ref{sec:background} recalls the background and Section~\ref{sec:related} discusses related work.
-Section~\ref{sec:model} gives the formal model, the metrics and the hybrid strategy, Section~\ref{sec:example} a
-worked example, Section~\ref{sec:setup} the experimental design, Section~\ref{sec:case} a case study and
-Section~\ref{sec:results} the results, which Section~\ref{sec:discussion} discusses before
-Section~\ref{sec:conclusion} concludes.
+The new knowledge is quantitative: how many edits each strategy loses and what each costs on structured records.
+After background and related work (Sections~\ref{sec:background}--\ref{sec:related}), Section~\ref{sec:model}
+gives the formal model and the hybrid strategy and Section~\ref{sec:example} a worked example;
+Sections~\ref{sec:setup}--\ref{sec:results} give the experimental design, a case study and the results, discussed
+in Section~\ref{sec:discussion}; Section~\ref{sec:conclusion} concludes.

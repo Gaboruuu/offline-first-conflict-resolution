@@ -1,25 +1,16 @@
 \section{Experimental Design}\label{sec:setup}
 
 \subsection{Test bench}
-The bench has four parts that share one TypeScript package, \texttt{sync-core}, holding the data model, the
-operations, the clocks, the CRDT building blocks and the five strategies behind the interface of
-Definition~\ref{def:strategy}. The \emph{application}, SubTrack, is a React Native subscription tracker that renders
-$\mathit{read}$, lets the user resolve $\mathit{conflicts}$, persists the replica in SQLite and has a developer screen
-for the strategy, clock skew, forced offline mode and metric export. The \emph{server} is a Node.js process (a Docker
-image) that keeps its replica in SQLite and answers one synchronisation round per HTTP request. The
-\emph{simulator} is a deterministic discrete-event program that runs $n$ clients and the server in one process, with
-virtual time, seeded pseudo-random streams, online and offline periods and per-client clock skew; it generates the
-user intents from the causal history of each client, so every strategy receives exactly the same operations, and it
-records $\mathit{seen}$ for every operation. The \emph{oracle} applies Definitions~\ref{def:outcome}
-and~\ref{def:metrics} to the final state.
-
-The technologies follow from one requirement: each strategy must have a single implementation that runs unchanged on
-the phone, on the server and in the simulator. TypeScript with React Native and Node.js meets it (Flutter or native
-code would need a second implementation); SQLite is a neutral store, whereas Realm, WatermelonDB or PouchDB would
-bring their own conflict handling; Automerge and Yjs are the two most used CRDT libraries; and a simulator, unlike a
-device farm, reproduces a run exactly and controls clocks and connectivity. Automerge's core is WebAssembly, which
-Hermes, the JavaScript engine of React Native, does not run, so the application ships S1, S2, Yjs and S4 and Automerge
-is evaluated in the simulator and on the server.
+One TypeScript package, \texttt{sync-core}, holds the data model, the clocks, the CRDT building blocks and the five
+strategies behind the interface of Definition~\ref{def:strategy}, and runs unchanged in three places. The
+\emph{application}, SubTrack, is a React Native subscription tracker that renders $\mathit{read}$, lets the user
+resolve $\mathit{conflicts}$ and persists the replica in SQLite, a store without conflict handling of its own. The
+\emph{server} is a Node.js process that answers one synchronisation round per HTTP request. The \emph{simulator} is a
+deterministic discrete-event program that runs $n$ clients and the server with virtual time, seeded random streams,
+online and offline periods and clock skew; every strategy receives exactly the same operations, and the
+\emph{oracle} applies Definitions~\ref{def:outcome} and~\ref{def:metrics} to the final state. Automerge's core is WebAssembly, which Hermes, the JavaScript engine
+of React Native, does not run, so the application ships S1, S2, Yjs and S4, and Automerge runs in the simulator and
+on the server.
 
 \subsection{Workloads and experiments}
 The data are synthetic but follow the use of the application: each client performs operations at exponentially
@@ -28,8 +19,8 @@ distributed intervals, with the mix 10 field edits : 2 tag additions : 1 tag rem
 periods of exponentially distributed length and synchronises every minute while online. The default configuration
 has 5 clients, 20 records, 10 operations per client and hour, online and offline periods of 30 minutes on average,
 8 simulated hours and no skew (about 400 operations per run). Table~\ref{tab:experiments} lists what each experiment
-varies; all five strategies run on every configuration, so E5, the evaluation of the hybrid, is the S4 column of
-E1--E4.
+varies; E5, the evaluation of the hybrid (RQ4), is its column in E1--E4, and E6 counts the lines of code of each
+strategy and of the building blocks it uses.
 
 \begin{table}[ht]
 \caption{Experiments. Every configuration runs 30 seeds with every strategy (4050 runs in total).}
@@ -45,8 +36,6 @@ E2 & clock skew of each client uniform in $[-s, s]$, $s \in \{0, 1\,\mathrm{s}, 
   1\,\mathrm{day}\}$ & RQ1 \\
 E3 & $10^2$, $10^3$, $10^4$ operations per run (50 records); 10, 100, 1000 records ($10^3$ operations) & RQ2 \\
 E4 & workloads touching one field class only (SIMPLE, CRITICAL, SET, APPEND, COUNTER) and the mixed one & RQ3 \\
-E5 & the hybrid strategy on all configurations of E1--E4 & RQ4 \\
-E6 & lines of code of each strategy and of the building blocks it uses & RQ2, RQ4 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -55,29 +44,17 @@ E6 & lines of code of each strategy and of the building blocks it uses & RQ2, RQ
 For each configuration we report the mean over the 30 seeds with a 95\% confidence interval (Student's $t$). Since
 loss rates and byte counts are not normally distributed, S4 is compared with each baseline by the two-sided
 Mann--Whitney $U$ test~\cite{mann1947test}, and the $p$-values of all comparisons of one experiment (every
-configuration, baseline and metric) are adjusted with the Holm procedure~\cite{holm1979simple}. S4 meets RQ4 if it
-loses significantly fewer operations than S1 ($p < 0.05$ after correction), converges in every run, and has a smaller
-payload and client state than the CRDT libraries; a partial result is reported as such.
+configuration, baseline and metric) are adjusted with the Holm procedure~\cite{holm1979simple}. S4 fully meets RQ4 if it
+loses significantly fewer operations than S1, always converges, and has a smaller payload and state than the
+libraries.
 
 \subsection{Validation of the bench}\label{sec:validation}
-Two checks guard against artefacts of the bench. First, the byte measurement is validated on public data: the
-deterministic B1 workloads of the crdt-benchmarks suite~\cite{crdtbenchmarks} ($N = 6000$ characters or numbers
-appended, inserted, prepended or deleted) are replayed with the suite's method on the Yjs and Automerge versions used
-by our strategies, and the sizes are compared with the published ones (Table~\ref{tab:bench}). Yjs, whose encoding
-has not changed between the versions, gives exactly the published sizes for every text benchmark and differs by at
-most 0.04\% on the numbers, whose random values have other lengths; Automerge's documents are up to 5\% smaller, as
-expected from version 3 against the published 2.1. The real editing trace B4 was not replayed, since it is a text
-workload far from our records. Second, the six scenarios of Section~\ref{sec:case} are replayed against the real
-server process over HTTP, with the same client code as the application: for all five strategies and all six
-scenarios the final server state is identical to the simulator's, and the payload differs by less than 3\%, only
-because the initial data is uploaded by a client instead of being created on the server. A manual replay on Android
-emulators and a phone is left to future work.
-
-\begin{table}[ht]
-\caption{Validation of the size measurement on the crdt-benchmarks suite ($N = 6000$): our document sizes (Yjs
-13.6.33, Automerge 3.5.0) and the published ones (Yjs 13.6.11, Automerge 2.1.10), in bytes.}
-\label{tab:bench}
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\input{generated/benchmarks}
-\end{table}
+First, the byte measurement is validated on public data: seven deterministic B1 workloads of the crdt-benchmarks
+suite~\cite{crdtbenchmarks} ($N = 6000$ characters or numbers appended, inserted, prepended or deleted) are replayed
+with the suite's method on our library versions and compared with the published sizes. Yjs gives exactly the published sizes for every text benchmark (6031 bytes for 6000 appended characters) and is
+within 0.04\% on the numbers; Automerge's documents are 0.02--5\% smaller, as expected from version 3.5 against the
+published 2.1. The real text-editing trace B4 is far from our records and was not replayed. Second, the six scenarios of
+Section~\ref{sec:case} are replayed against the real server process over HTTP, with the client code of the
+application: for all five strategies and six scenarios the final server state equals the simulator's, and the payload
+differs by less than 3\%, only because the initial data is uploaded by a client instead of being created on the
+server. A manual replay on Android emulators and a phone is left to future work.

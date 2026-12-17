@@ -1,8 +1,7 @@
 \section{Case Study}\label{sec:case}
 
-The case study checks the bench and the oracle on a small dataset and isolates one kind of conflict per scenario.
-The dataset holds the six demonstration subscriptions of the application with fixed identifiers, tags, a payment and a
-counter each; three clients start from the same server state. C1: offline, $c_1$ edits the notes and $c_2$ the
+Six scripted scenarios on the six demonstration subscriptions of the application isolate one kind of conflict each;
+three clients start from the same server state. C1: offline, $c_1$ edits the notes and $c_2$ the
 category of one record; both edits should survive. C2: $c_1$ and $c_2$ both change a price offline, a true conflict
 that should reach the user. C3: $c_1$ deletes a record that $c_2$ edits offline, a policy choice. C4: $c_2$'s clock is
 one hour behind; $c_1$ renames a record, $c_2$ receives the rename and renames it again, so $c_2$'s causally later name
@@ -18,9 +17,8 @@ total payload. An asterisk marks a causal violation (a stale value won). All run
 \input{generated/scenarios}
 \end{table}
 
-Table~\ref{tab:scenarios} gives the results. LWW loses an edit in every scenario except C3. In C1 the loss needs no
-real conflict, since whole-record replacement drops $c_1$'s notes, and in C4 $c_2$'s causally later rename carries a
-timestamp one hour too early, so the stale name wins. Version vectors lose nothing in C1--C5 but treat tags and the
+Table~\ref{tab:scenarios} gives the results. LWW loses an edit in every scenario except C3. In C1 whole-record replacement
+drops $c_1$'s notes without a real conflict, and in C4 the stale name wins by its later timestamp. Version vectors lose nothing in C1--C5 but treat tags and the
 counter as plain values: C5 becomes a conflict with three lists to merge by hand, and in C6 the three candidates are
 equal (each client computed $1+1$), so two increments disappear. Automerge and Yjs merge C1, C4, C5 and C6 ideally but
 choose a winner silently in C2 and let the delete win in C3. Only the hybrid strategy reaches the ideal outcome in all

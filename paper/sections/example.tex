@@ -1,10 +1,9 @@
 \section{A Worked Example}\label{sec:example}
 
-A small example shows the approach step by step. One record \emph{Netflix} (price 49.99, tag \emph{family}, shared
+One record \emph{Netflix} (price 49.99, tag \emph{family}, shared
 with one person) is created on the server and downloaded by two clients $c_1$ and $c_2$. Both go offline. $c_1$ sets
 the price to 54.99 and adds the tag \emph{4k}; then $c_2$ sets the notes to \emph{annual plan}, the price to 59.99 and
-increments the shared-with counter. $c_1$ reconnects and synchronises, then $c_2$. All five operations are concurrent
-with those of the other client; the ideal result keeps the notes, both tags and the counter value 2, and shows both
+increments the shared-with counter. $c_1$ reconnects and synchronises, then $c_2$. The ideal result keeps the notes, both tags and the counter value 2, and shows both
 prices to the user, since a price is a CRITICAL field.
 
 \emph{Trace of S4.} The server's three initial operations have the dots $(s,1)$--$(s,3)$, so after the download every
@@ -31,7 +30,6 @@ by the oracle, and total payload. A set of prices is a surfaced conflict.}
 
 \emph{The other strategies} (Table~\ref{tab:example}). LWW compares the two whole records: $c_2$'s last write is
 later, so its record replaces $c_1$'s and both of $c_1$'s edits disappear, although only the price was in conflict.
-Version vectors find the two records concurrent, merge the fields that only one side changed and surface the price,
-which here gives the ideal result at almost four times the payload of S4. Automerge and Yjs merge everything except
-the price, where each library silently keeps a different value (59.99 and 54.99). The example is a scripted scenario
-of the simulator, so the table is produced by the same code as the experiments.
+Version vectors merge the fields that only one side changed and surface the price, the ideal result at almost four
+times the payload of S4. Automerge and Yjs merge everything except the price, where each library silently keeps a
+different value. The table is produced by the simulator, with the same code as the experiments.
