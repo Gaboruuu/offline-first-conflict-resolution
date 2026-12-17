@@ -1,0 +1,87 @@
+\section{Results}\label{sec:results}
+
+All 4050 runs converged and reached a quiescent state. Error bars are 95\% confidence intervals over the 30 seeds;
+loss is in percent of all operations.
+
+\pgfplotsset{
+  strat/.style={mark size=1.5pt, line width=0.55pt},
+  resplot/.style={width=0.39\textwidth, height=3.8cm, font=\scriptsize, ymajorgrids, grid style={black!12},
+    legend style={font=\tiny, draw=none, fill=none, legend columns=5, at={(1.03,1.03)}, anchor=south}},
+}
+\newcommand{\lossseries}[1]{%
+  \addplot[strat, black, mark=square*, error bars/.cd, y dir=both, y explicit]
+    table[x=x, y=lww, y error=lwwci] {#1};
+  \addplot[strat, black, densely dashed, mark=triangle*, error bars/.cd, y dir=both, y explicit]
+    table[x=x, y=vv, y error=vvci] {#1};
+  \addplot[strat, black!55, densely dotted, mark=o, error bars/.cd, y dir=both, y explicit]
+    table[x=x, y=automerge, y error=automergeci] {#1};
+  \addplot[strat, black!55, dashdotted, mark=diamond, error bars/.cd, y dir=both, y explicit]
+    table[x=x, y=yjs, y error=yjsci] {#1};
+  \addplot[strat, black, line width=1.1pt, mark=*, mark options={fill=white}, error bars/.cd, y dir=both, y explicit]
+    table[x=x, y=hybrid, y error=hybridci] {#1};}
+\newcommand{\sizeseries}[2]{%
+  \addplot[strat, black, mark=square*] table[x=x, y=#2.lww] {#1};
+  \addplot[strat, black, densely dashed, mark=triangle*] table[x=x, y=#2.vv] {#1};
+  \addplot[strat, black!55, densely dotted, mark=o] table[x=x, y=#2.automerge] {#1};
+  \addplot[strat, black!55, dashdotted, mark=diamond] table[x=x, y=#2.yjs] {#1};
+  \addplot[strat, black, line width=1.1pt, mark=*, mark options={fill=white}] table[x=x, y=#2.hybrid] {#1};}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[resplot, xlabel={clients $n$}, ylabel={lost operations (\%)}, xtick={2,5,10,20},
+  ymin=0.03, ymax=60]
+\lossseries{generated/e1-clients.dat}
+\legend{LWW, VV, Automerge, Yjs, Hybrid}
+\end{semilogyaxis}
+\end{tikzpicture}%
+\begin{tikzpicture}
+\begin{semilogyaxis}[resplot, xlabel={clock skew $s$}, yticklabels={}, xtick={0,1,2,3,4},
+  xticklabels={0, 1\,s, 1\,min, 1\,h, 1\,day}, ymin=0.03, ymax=60]
+\lossseries{generated/e2-skew.dat}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{Lost operations against the number of clients (E1, left) and the clock skew (E2, right).}
+\label{fig:e1}
+\end{figure}
+
+\emph{E1 (RQ1).} LWW loses 8.5\% of the operations with two clients and 16--18\% from five clients on, 27\% of the
+operations that have a concurrent one; with offline periods of one minute it still loses 2.9\%, with six hours 18.6\%
+(Figure~\ref{fig:e1}, left). The other strategies stay below 2.5\% except for six-hour offline periods, and S4 has the
+lowest loss, alone or tied, in every configuration of E1 but that one, where version vectors, which surface all
+concurrent writes, lose 2.2\% against 2.5\% for S4 and 3.7\% for the libraries.
+
+\emph{E2 (RQ1).} Skew of up to a minute barely matters, since devices rarely write the same record within a minute.
+A skew of one hour raises the loss of LWW from 16.2\% to 23.9\% and one day to 35.8\%, with 84 stale values winning
+per run (Figure~\ref{fig:e1}, right). The other strategies are unaffected, and S4 has no causal violation in any run
+(Proposition~\ref{prop:skew}).
+
+\emph{E3 (RQ2).} Payload grows linearly with the operations. Version vectors send 2.5--3 times
+as much as LWW. With $10^4$ operations Automerge sends 7.2~MB, Yjs
+9.4~MB, LWW 11.0~MB and S4 5.2~MB, the least in all six configurations. In state the libraries are strong: after
+$10^4$ operations Automerge's compressed history needs 186~KB per client, Yjs 255~KB, LWW 263~KB, S4 335~KB and
+version vectors 711~KB; with 1000 records Automerge needs 68~KB against 308--420~KB for S4, Yjs and LWW. Automerge
+pays in CPU: 3.4--23~ms per session, 10 to 21 times S4's.
+
+\begin{table}[ht]
+\caption{E4: lost operations / surfaced operations (\%) per field-class workload, and payload of the mixed workload.}
+\label{tab:e4}
+\footnotesize
+\input{generated/e4}
+\end{table}
+
+\emph{E4 (RQ3).} Each class has its own winner (Table~\ref{tab:e4}). On SIMPLE fields the register-based strategies
+lose the same 3.5\% of concurrent writes by order, while version vectors surface them. On CRITICAL fields the
+libraries silently lose the 4.4\% that S4 and version vectors surface. On sets, lists and counters the CRDT types lose
+nothing, version vectors 7--34\%; LWW loses 6--36\% in every class.
+
+\emph{E5 (RQ4).} S4 loses significantly fewer operations than LWW in all 27 configurations (Mann--Whitney, Holm-corrected $p<0.05$)
+and never significantly more than the libraries, with a significant advantage in the 7 configurations with CRITICAL
+writes. Against version vectors it is lower in 12 and higher in one (SIMPLE only). It sends less than
+LWW, version vectors and Automerge everywhere and less than Yjs in 18 configurations (more in 6). Its state is
+smaller than that of version vectors everywhere, larger than Automerge's everywhere, and larger than LWW's and Yjs's
+in most configurations, by 11--15\% on the default workload (19.6~KB per client against 17.0 and 17.6~KB).
+
+\emph{E6.} The strategies' own code has 112 (LWW), 180 (VV), 151 (Automerge), 176 (Yjs) and 358 (S4) lines,
+196, 306, 193, 218 and 699 with the \texttt{sync-core} building blocks they use: S4 costs about 3.5 times the code of
+LWW.
